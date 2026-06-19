@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A premium, interactive release notes dashboard for Google Cloud BigQuery, parsed directly from the official XML feed.">
+    <title>BigQuery Release Notes Hub</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation & Filters -->
+        <aside class="app-sidebar">
+            <div class="brand-section">
+                <div class="logo-container">
+                    <i class="fa-solid fa-database logo-icon"></i>
+                    <span class="logo-dot"></span>
+                </div>
+                <div class="brand-details">
+                    <h2>BigQuery</h2>
+                    <p>Release Intelligence</p>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-label">Search & Filter</div>
+                <div class="search-box-container">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="searchInput" placeholder="Search release notes..." autocomplete="off">
+                    <button id="clearSearch" class="clear-search-btn" title="Clear search" style="display: none;">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="nav-label">Filter by Category</div>
+                <div class="category-filters" id="categoryFilters">
+                    <button class="filter-pill active" data-type="all">
+                        <span class="pill-dot all"></span>
+                        <span class="pill-text">All Updates</span>
+                        <span class="pill-count" id="count-all">0</span>
+                    </button>
+                    <button class="filter-pill" data-type="feature">
+                        <span class="pill-dot feature"></span>
+                        <span class="pill-text">Features</span>
+                        <span class="pill-count" id="count-feature">0</span>
+                    </button>
+                    <button class="filter-pill" data-type="announcement">
+                        <span class="pill-dot announcement"></span>
+                        <span class="pill-text">Announcements</span>
+                        <span class="pill-count" id="count-announcement">0</span>
+                    </button>
+                    <button class="filter-pill" data-type="changed">
+                        <span class="pill-dot changed"></span>
+                        <span class="pill-text">Changes</span>
+                        <span class="pill-count" id="count-changed">0</span>
+                    </button>
+                    <button class="filter-pill" data-type="deprecated">
+                        <span class="pill-dot deprecated"></span>
+                        <span class="pill-text">Deprecations</span>
+                        <span class="pill-count" id="count-deprecated">0</span>
+                    </button>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="theme-toggle">
+                    <span class="theme-label"><i class="fa-solid fa-moon"></i> Dark Mode</span>
+                    <label class="switch">
+                        <input type="checkbox" id="themeSwitch" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div class="connection-status">
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">Connected to API</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="app-main">
+            <!-- Header Panel -->
+            <header class="app-header">
+                <div class="header-info">
+                    <span class="pre-title">Google Cloud Platform</span>
+                    <h1 id="feedTitle">BigQuery Release Notes</h1>
+                    <div class="header-meta">
+                        <span class="meta-item"><i class="fa-regular fa-calendar-check"></i> Feed Sync: <strong id="feedUpdated">Syncing...</strong></span>
+                        <span class="meta-item-separator">|</span>
+                        <span class="meta-item"><i class="fa-solid fa-clock-rotate-left"></i> Cached representation</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button id="refreshBtn" class="action-btn" title="Force Refresh Feed">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span>Refresh</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Stats Summary -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon-wrapper feat">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="stat-features">0</h3>
+                        <p>New Features</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon-wrapper ann">
+                        <i class="fa-solid fa-bullhorn"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="stat-announcements">0</h3>
+                        <p>Announcements</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon-wrapper chg">
+                        <i class="fa-solid fa-sliders"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="stat-changes">0</h3>
+                        <p>System Changes</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon-wrapper total">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="stat-total">0</h3>
+                        <p>Total Items Listed</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Active Filters Indicators -->
+            <div class="active-filters-row" id="activeFiltersRow" style="display: none;">
+                <div class="active-filters-label">Active Filters:</div>
+                <div class="active-tags" id="activeTagsContainer"></div>
+                <button class="clear-all-filters-btn" id="clearAllFiltersBtn">Clear All</button>
+            </div>
+
+            <!-- Notes List Section -->
+            <section class="notes-container">
+                <!-- Skeleton Loader -->
+                <div class="skeleton-container" id="skeletonLoader">
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                </div>
+
+                <!-- No Results State -->
+                <div class="no-results-card" id="noResultsCard" style="display: none;">
+                    <div class="no-results-icon-wrapper">
+                        <i class="fa-solid fa-magnifying-glass-minus"></i>
+                    </div>
+                    <h3>No matching release notes found</h3>
+                    <p>Try refining your search terms or changing your category filters.</p>
+                    <button class="reset-search-btn" id="resetSearchBtn">Reset Search</button>
+                </div>
+
+                <!-- Actual Feed Cards -->
+                <div class="notes-list" id="notesList"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Custom Script -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
